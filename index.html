@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Engineer Roadmap · 30-Day Dashboard</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#131722; --panel-2:#1b2130; --border:#252b3b;
+    --txt:#e6e9f0; --muted:#8a93a6; --accent:#6ea8fe; --accent-2:#7ee0c0;
+    --done:#2ecc71; --warn:#f0b429; --repo:#c792ea; --ext:#79c0ff;
+    --shadow:0 8px 30px rgba(0,0,0,.35);
+    --p1:#6ea8fe; --p2:#7ee0c0; --p3:#c792ea; --p4:#f0a36b; --p5:#f06ea8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%, #16203a 0%, var(--bg) 55%); color:var(--txt);
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px; margin:0 auto; padding:28px 20px 80px}
+
+  /* Header */
+  header.hero{display:flex; gap:28px; align-items:center; flex-wrap:wrap; margin-bottom:26px}
+  .hero h1{font-size:26px; margin:0 0 4px; letter-spacing:-.3px}
+  .hero p{margin:0; color:var(--muted); font-size:14px}
+  .hero .meta{font-size:12px; color:var(--muted); margin-top:8px}
+  .hero .meta b{color:var(--accent-2)}
+
+  /* Progress ring */
+  .ring-wrap{display:flex; align-items:center; gap:16px; margin-left:auto}
+  .ring{position:relative; width:104px; height:104px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
+  .ring .pct b{font-size:24px; line-height:1}
+  .ring .pct span{font-size:10px; color:var(--muted)}
+
+  /* Controls */
+  .controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:22px}
+  .filter{display:flex; gap:6px; flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--border); background:var(--panel); color:var(--muted);
+    padding:6px 12px; border-radius:999px; font-size:12.5px; cursor:pointer; transition:.15s; user-select:none;
+  }
+  .chip:hover{border-color:#3a4258}
+  .chip.active{color:#fff; border-color:transparent}
+  .chip[data-phase="all"].active{background:#39415a}
+  .chip[data-phase="1"].active{background:var(--p1); color:#08111f}
+  .chip[data-phase="2"].active{background:var(--p2); color:#06231a}
+  .chip[data-phase="3"].active{background:var(--p3); color:#1a0c26}
+  .chip[data-phase="4"].active{background:var(--p4); color:#2a1405}
+  .chip[data-phase="5"].active{background:var(--p5); color:#2a0418}
+  .spacer{flex:1}
+  .btn{
+    border:1px solid var(--border); background:var(--panel); color:var(--txt);
+    padding:7px 13px; border-radius:8px; font-size:12.5px; cursor:pointer; transition:.15s;
+  }
+  .btn:hover{background:var(--panel-2)}
+  .btn.danger:hover{border-color:#ff6b6b; color:#ff6b6b}
+  .search{
+    flex:1; min-width:180px; max-width:320px; border:1px solid var(--border); background:var(--panel);
+    color:var(--txt); padding:8px 12px; border-radius:8px; font-size:13px; outline:none;
+  }
+  .search:focus{border-color:var(--accent)}
+
+  /* Phase card */
+  .phase{
+    background:linear-gradient(180deg, var(--panel) 0%, #10141d 100%);
+    border:1px solid var(--border); border-radius:16px; margin-bottom:18px; overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .phase-head{display:flex; align-items:center; gap:14px; padding:18px 20px; cursor:pointer; position:relative}
+  .phase-head::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px}
+  .phase[data-phase="1"] .phase-head::before{background:var(--p1)}
+  .phase[data-phase="2"] .phase-head::before{background:var(--p2)}
+  .phase[data-phase="3"] .phase-head::before{background:var(--p3)}
+  .phase[data-phase="4"] .phase-head::before{background:var(--p4)}
+  .phase[data-phase="5"] .phase-head::before{background:var(--p5)}
+  .phase-emoji{font-size:22px}
+  .phase-title{flex:1}
+  .phase-title h2{margin:0; font-size:16.5px; letter-spacing:-.2px}
+  .phase-title .days{font-size:12px; color:var(--muted)}
+  .phase-bar{width:150px; height:7px; background:#0c0f17; border-radius:99px; overflow:hidden; border:1px solid var(--border)}
+  .phase-bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .4s ease}
+  .phase[data-phase="1"] .phase-bar i{background:var(--p1)}
+  .phase[data-phase="2"] .phase-bar i{background:var(--p2)}
+  .phase[data-phase="3"] .phase-bar i{background:var(--p3)}
+  .phase[data-phase="4"] .phase-bar i{background:var(--p4)}
+  .phase[data-phase="5"] .phase-bar i{background:var(--p5)}
+  .phase-count{font-size:12px; color:var(--muted); min-width:42px; text-align:right}
+  .caret{transition:transform .2s; color:var(--muted)}
+  .phase.collapsed .caret{transform:rotate(-90deg)}
+  .phase.collapsed .phase-body{display:none}
+
+  .phase-body{padding:4px 20px 18px}
+
+  /* Topic */
+  .topic{border-top:1px solid var(--border); padding:14px 0}
+  .topic:first-child{border-top:none}
+  .topic-head{display:flex; align-items:flex-start; gap:11px}
+  .cbx{
+    appearance:none; -webkit-appearance:none; width:20px; height:20px; min-width:20px; margin-top:1px;
+    border:2px solid var(--border); border-radius:6px; cursor:pointer; position:relative; transition:.15s; background:var(--panel-2);
+  }
+  .cbx:hover{border-color:var(--accent)}
+  .cbx:checked{background:var(--done); border-color:var(--done)}
+  .cbx:checked::after{content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#08120a; font-size:13px; font-weight:800}
+  .topic-name{font-weight:600; font-size:14.5px}
+  .topic.done .topic-name{text-decoration:line-through; color:var(--muted)}
+  .badge{
+    display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; margin-left:8px;
+    vertical-align:middle; letter-spacing:.3px; text-transform:uppercase;
+  }
+  .badge.deliv{background:rgba(46,204,113,.15); color:#5fe39a; border:1px solid rgba(46,204,113,.3)}
+  .badge.pr{background:rgba(240,180,41,.15); color:var(--warn); border:1px solid rgba(240,180,41,.3)}
+  .links{margin:8px 0 0 31px; display:flex; flex-direction:column; gap:6px}
+  .link-row{font-size:13px; color:var(--muted)}
+  .link-row .lbl{color:var(--txt); font-weight:600}
+  .src{
+    display:inline-block; font-size:9.5px; font-weight:700; padding:1px 6px; border-radius:5px; margin-right:7px;
+    letter-spacing:.4px; vertical-align:middle;
+  }
+  .src.repo{background:rgba(199,146,234,.16); color:var(--repo)}
+  .src.ext{background:rgba(121,192,255,.14); color:var(--ext)}
+  .note{font-size:12.5px; color:var(--muted); margin:6px 0 0 31px; font-style:italic}
+
+  /* Gaps + footer */
+  .gaps{background:var(--panel); border:1px dashed var(--border); border-radius:14px; padding:16px 20px; margin-top:8px}
+  .gaps h3{margin:0 0 10px; font-size:14px; color:var(--warn)}
+  .gaps li{font-size:13px; margin-bottom:6px; color:var(--muted)}
+  .gaps li b{color:var(--txt)}
+  footer{margin-top:30px; text-align:center; color:var(--muted); font-size:12px}
+  .legend{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:14px 0; font-size:11.5px; color:var(--muted)}
+  .legend span{display:inline-flex; align-items:center; gap:5px}
+  .dot{width:9px; height:9px; border-radius:3px; display:inline-block}
+  .hide{display:none !important}
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0;
+    background:var(--panel-2); border:1px solid var(--border); padding:10px 18px; border-radius:10px;
+    font-size:13px; box-shadow:var(--shadow); transition:.25s; pointer-events:none; z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  /* View switcher + Q&A */
+  .viewswitch{display:flex; gap:8px; margin-bottom:18px}
+  .vbtn{border:1px solid var(--border); background:var(--panel); color:var(--muted); padding:9px 16px; border-radius:10px; font-size:13.5px; font-weight:600; cursor:pointer; transition:.15s}
+  .vbtn:hover{background:var(--panel-2)}
+  .vbtn.active{color:#fff; background:linear-gradient(180deg,#2a3550,#1c2334); border-color:var(--accent)}
+  .qa-meta{font-size:12.5px; color:var(--muted); margin:-4px 0 16px}
+  .qa-card{background:linear-gradient(180deg,var(--panel) 0%,#10141d 100%); border:1px solid var(--border); border-radius:13px; margin-bottom:11px; overflow:hidden; box-shadow:var(--shadow)}
+  .qa-head{display:flex; align-items:center; gap:11px; padding:14px 16px; cursor:pointer}
+  .qa-q{flex:1; font-weight:600; font-size:14.5px}
+  .qa-card.reviewed .qa-q{color:var(--muted)}
+  .qa-cat{font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px; letter-spacing:.3px; text-transform:uppercase; white-space:nowrap}
+  .qa-cat.core{background:rgba(110,168,254,.16); color:var(--p1)}
+  .qa-cat.rag{background:rgba(126,224,192,.16); color:var(--p2)}
+  .qa-cat.agents{background:rgba(199,146,234,.16); color:var(--p3)}
+  .qa-cat.ft{background:rgba(240,163,107,.16); color:var(--p4)}
+  .qa-cat.prod{background:rgba(240,110,168,.16); color:var(--p5)}
+  .qa-rev{display:flex; align-items:center; cursor:pointer}
+  .qa-card.collapsed .qa-body{display:none}
+  .qa-card.collapsed .caret{transform:rotate(-90deg)}
+  .qa-body{padding:2px 18px 16px 18px}
+  .qa-body ul{margin:0; padding-left:20px}
+  .qa-body li{font-size:13.5px; margin-bottom:8px; color:#d2d7e2}
+  .qa-body li:last-child{margin-bottom:0}
+  /* Companies */
+  .co-meta{font-size:12.5px; color:var(--muted); margin:-4px 0 14px}
+  .co-meta b{color:var(--accent-2)}
+  .co-cat-h{font-size:12.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--accent-2); margin:24px 0 11px; padding-bottom:7px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center}
+  .co-cat-h .cnt{color:var(--muted); font-weight:600; font-size:11px}
+  .co-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(232px,1fr)); gap:10px}
+  .co-card{display:block; background:linear-gradient(180deg,var(--panel) 0%,#10141d 100%); border:1px solid var(--border); border-radius:11px; padding:12px 13px; transition:.15s; text-decoration:none; color:var(--txt)}
+  .co-card:hover{border-color:var(--accent); transform:translateY(-2px); text-decoration:none; box-shadow:var(--shadow)}
+  .co-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .co-name{font-weight:700; font-size:14px}
+  .co-region{font-size:10px; color:var(--muted); border:1px solid var(--border); padding:1px 6px; border-radius:5px; white-space:nowrap}
+  .co-desc{font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.45}
+  .co-apply{font-size:11px; color:var(--accent); margin-top:7px; font-weight:600}
+  .co-cat-section.hide{display:none}
+  @media(max-width:640px){
+    .ring-wrap{margin-left:0} .phase-bar{display:none} .hero h1{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <h1>🧠 AI Engineer Roadmap</h1>
+      <p>30 days · 3h weekdays / 6h weekends · mapped to <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank">ai-engineering-from-scratch</a></p>
+      <div class="meta">Repo phases in play: <b>07, 10, 11, 13, 14, 16, 17, 19</b> · 503 lessons · all links verified via GitHub API</div>
+    </div>
+    <div class="ring-wrap">
+      <div class="ring">
+        <svg width="104" height="104">
+          <circle cx="52" cy="52" r="46" fill="none" stroke="#1c2330" stroke-width="9"/>
+          <circle id="ringFg" cx="52" cy="52" r="46" fill="none" stroke="var(--accent-2)" stroke-width="9"
+                  stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/>
+        </svg>
+        <div class="pct"><b id="ringPct">0%</b><span id="ringCount">0 / 0</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="viewswitch">
+    <button class="vbtn active" data-view="roadmap">📚 Roadmap</button>
+    <button class="vbtn" data-view="qa">🎤 Interview Q&amp;A</button>
+    <button class="vbtn" data-view="companies">🚀 AI Companies</button>
+    <button class="vbtn" data-view="ainative">🌱 AI-Native</button>
+  </div>
+
+  <div id="roadmapView">
+  <div class="controls">
+    <div class="filter" id="filterBar">
+      <div class="chip active" data-phase="all">All</div>
+      <div class="chip" data-phase="1">① LLM Core</div>
+      <div class="chip" data-phase="2">② RAG</div>
+      <div class="chip" data-phase="3">③ Agents+MCP</div>
+      <div class="chip" data-phase="4">④ Production</div>
+      <div class="chip" data-phase="5">⑤ Sprint</div>
+    </div>
+    <input class="search" id="search" placeholder="🔎 Filter topics…">
+    <div class="spacer"></div>
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="collapseAll">Collapse all</button>
+    <button class="btn danger" id="reset">Reset progress</button>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:var(--repo)"></span> repo lesson</span>
+    <span><span class="dot" style="background:var(--ext)"></span> external resource</span>
+    <span><span class="dot" style="background:var(--done)"></span> completed</span>
+    <span>✅ deliverable · 🟢 open-source PR</span>
+  </div>
+
+  <div id="phases"></div>
+
+  <div class="gaps">
+    <h3>⚠️ Gaps — repo has no dedicated lesson (external only)</h3>
+    <ul>
+      <li><b>PydanticAI</b> → <a href="https://ai.pydantic.dev/" target="_blank">official docs</a> (repo covers LangGraph/AutoGen/CrewAI/OpenAI/Claude SDKs, not PydanticAI by name).</li>
+      <li><b>Qdrant vs Pinecone vs pgvector comparison</b> → repo treats the vector store generically; use the 2026 production playbooks in Phase 2.</li>
+      <li><b>Resume / outreach / mock-interview logistics</b> → not in scope of the repo.</li>
+    </ul>
+  </div>
+  </div><!-- /roadmapView -->
+
+  <div id="qaView" class="hide">
+    <div class="controls">
+      <div class="filter" id="qaFilterBar">
+        <div class="chip active" data-cat="all">All</div>
+        <div class="chip" data-cat="core">LLM Core</div>
+        <div class="chip" data-cat="rag">RAG</div>
+        <div class="chip" data-cat="agents">Agents+MCP</div>
+        <div class="chip" data-cat="ft">Fine-tuning</div>
+        <div class="chip" data-cat="prod">Production</div>
+      </div>
+      <input class="search" id="qaSearch" placeholder="🔎 Filter questions…">
+      <div class="spacer"></div>
+      <button class="btn" id="qaExpand">Expand all</button>
+      <button class="btn" id="qaCollapse">Collapse all</button>
+    </div>
+    <div class="qa-meta">Real AI/LLM-Engineer interview questions from the last ~2 years (2024–2026), each with an 8–9 bullet model answer. Click a question to expand; tick <b>✓</b> as you review — saved locally.</div>
+    <div id="qaList"></div>
+    <footer style="margin-top:18px">Question set curated from 2024–2026 interview banks (DataCamp, InterviewBit, GitHub LLM-interview repos, system-design guides) + Anthropic / industry best practice. Answers authored for this roadmap.</footer>
+  </div>
+
+  <div id="companiesView" class="hide">
+    <div class="controls">
+      <div class="filter" id="coFilterBar">
+        <div class="chip active" data-cat="all">All</div>
+        <div class="chip" data-cat="frontier">Frontier Labs</div>
+        <div class="chip" data-cat="coding">Coding</div>
+        <div class="chip" data-cat="agents">Agents</div>
+        <div class="chip" data-cat="compute">Compute</div>
+        <div class="chip" data-cat="mlops">MLOps/Data</div>
+        <div class="chip" data-cat="vector">Vector/Search</div>
+        <div class="chip" data-cat="observ">Eval/Govern</div>
+        <div class="chip" data-cat="vertical">Vertical AI</div>
+        <div class="chip" data-cat="media">Gen Media</div>
+        <div class="chip" data-cat="robotics">Robotics</div>
+      </div>
+      <input class="search" id="coSearch" placeholder="🔎 Filter by name, region, focus…">
+    </div>
+    <div class="co-meta"><b>100 fast-growing AI companies</b> worldwide — each card links to its careers page. Sourced from Forbes AI 50 (2025), CB Insights AI 100, and 2025–26 valuation/growth trackers. <b>Tip:</b> most early-stage roles post on the company's Greenhouse/Lever/Ashby board linked from these pages — verify the URL before applying.</div>
+    <div id="coList"></div>
+    <footer style="margin-top:18px">Lists referenced: <a href="https://www.forbes.com/lists/ai50/" target="_blank">Forbes AI 50</a> · <a href="https://www.cbinsights.com/research/report/artificial-intelligence-top-startups-2025/" target="_blank">CB Insights AI 100</a> · <a href="https://www.sequoiacap.com/collection/ai-50/" target="_blank">Sequoia AI 50</a> · valuations approximate, late-2025/2026.</footer>
+  </div>
+
+  <div id="aiNativeView" class="hide">
+    <div class="controls">
+      <div class="filter" id="anFilterBar">
+        <div class="chip active" data-cat="all">All</div>
+        <div class="chip" data-cat="saas">Service-as-Software</div>
+        <div class="chip" data-cat="coding">Coding</div>
+        <div class="chip" data-cat="voice">Voice</div>
+        <div class="chip" data-cat="gtm">Sales/Support</div>
+        <div class="chip" data-cat="vertical">Vertical</div>
+      </div>
+      <input class="search" id="anSearch" placeholder="🔎 Filter by name, region, focus…">
+    </div>
+    <div class="co-meta"><b>AI-native startups</b> — the 2026 cohort that doesn't sell software, it <b>sells the outcome</b>: agents that do the work end-to-end. These are emerging companies (mostly Series A or earlier, YC / a16z / Sequoia backed) distinct from the 100 above. Each card links to its careers page.</div>
+    <div id="anList"></div>
+    <footer style="margin-top:18px">Sourced from <a href="https://www.ycombinator.com/companies/industry/ai" target="_blank">YC AI companies</a>, <a href="https://topstartups.io/?industries=Artificial+Intelligence" target="_blank">TopStartups</a>, and 2026 vertical-agent / AI-funding trackers. Early-stage URLs change fast — verify before applying.</footer>
+  </div>
+
+  <footer>
+    Progress is saved in your browser (localStorage) · nothing leaves this machine.<br>
+    Bookmark these → <a href="https://github.com/mlabonne/llm-course" target="_blank">mlabonne/llm-course</a> ·
+    <a href="https://github.com/NirDiamant/RAG_Techniques" target="_blank">RAG_Techniques</a> ·
+    <a href="https://github.com/NirDiamant/agents-towards-production" target="_blank">agents-towards-production</a> ·
+    <a href="https://modelcontextprotocol.io/" target="_blank">MCP spec</a> ·
+    <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank">Building Effective Agents</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const REPO = "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/";
+// link(label, url, source) ; source: 'repo' | 'ext'
+const L = (label, url, source="repo") => ({label, url, source});
+const R = (path, label) => L(label || path.split("/").pop(), REPO + path, "repo");
+
+const DATA = [
+ { phase:1, emoji:"📍", title:"PHASE 1 — LLM Core", days:"Day 1–6",
+   topics:[
+     { name:"Transformers intuition", links:[
+        R("phases/07-transformers-deep-dive/01-why-transformers","01-why-transformers"),
+        R("phases/07-transformers-deep-dive/02-self-attention-from-scratch","02-self-attention-from-scratch"),
+        R("phases/07-transformers-deep-dive/03-multi-head-attention","03-multi-head-attention"),
+        R("phases/07-transformers-deep-dive/04-positional-encoding","04-positional-encoding"),
+        R("phases/07-transformers-deep-dive/05-full-transformer","05-full-transformer"),
+        L("Karpathy — Deep Dive into LLMs","https://www.youtube.com/watch?v=7xTGNNLPyMI","ext"),
+        L("Karpathy — Let's build GPT","https://www.youtube.com/watch?v=kCc8FmEb1nY","ext"),
+        L("3Blue1Brown — attention series","https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi","ext"),
+        L("Jay Alammar — Illustrated Transformer","https://jalammar.github.io/illustrated-transformer/","ext"),
+     ], note:"Watch the videos for intuition, then code the repo lessons to make it stick." },
+
+     { name:"Tokenization, context windows, embeddings, temperature/top-p, KV-cache", links:[
+        R("phases/10-llms-from-scratch/01-tokenizers","tokenizers"),
+        R("phases/10-llms-from-scratch/02-building-a-tokenizer","building-a-tokenizer"),
+        L("Karpathy — Let's build the GPT Tokenizer","https://www.youtube.com/watch?v=zduSFxRajkE","ext"),
+        R("phases/11-llm-engineering/04-embeddings","embeddings"),
+        R("phases/11-llm-engineering/05-context-engineering","context-engineering (context windows)"),
+        R("phases/10-llms-from-scratch/12-inference-optimization","inference-optimization (temp/top-p sampling)"),
+        R("phases/07-transformers-deep-dive/12-kv-cache-flash-attention","kv-cache-flash-attention"),
+     ]},
+
+     { name:"Raw API mastery — structured outputs, tool use, streaming, caching", links:[
+        R("phases/11-llm-engineering/03-structured-outputs","structured-outputs"),
+        R("phases/11-llm-engineering/09-function-calling","function-calling"),
+        R("phases/11-llm-engineering/15-prompt-caching","prompt-caching"),
+        R("phases/13-tools-and-protocols/03-parallel-and-streaming-tool-calls","parallel-and-streaming-tool-calls"),
+        L("Anthropic API docs","https://docs.anthropic.com/en/api/overview","ext"),
+        L("Anthropic — prompt caching","https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching","ext"),
+        L("OpenAI API docs","https://platform.openai.com/docs","ext"),
+     ], note:"Don't skip the primary API docs — interviews probe these directly." },
+
+     { name:"Prompting fundamentals (supporting)", links:[
+        R("phases/11-llm-engineering/01-prompt-engineering","prompt-engineering"),
+        R("phases/11-llm-engineering/02-few-shot-cot","few-shot-cot"),
+     ]},
+
+     { name:"Deliverable: CLI tool-use agent, NO framework", deliverable:true, links:[
+        R("phases/14-agent-engineering/01-the-agent-loop","the-agent-loop"),
+        R("phases/13-tools-and-protocols/01-the-tool-interface","the-tool-interface"),
+        R("phases/13-tools-and-protocols/02-function-calling-deep-dive","function-calling-deep-dive"),
+        L("mlabonne/llm-course (companion course)","https://github.com/mlabonne/llm-course","ext"),
+     ]},
+   ]},
+
+ { phase:2, emoji:"📚", title:"PHASE 2 — RAG in Production", days:"Day 7–13",
+   topics:[
+     { name:"Chunking, hybrid search (BM25+vector), reranking, metadata filtering", links:[
+        R("phases/11-llm-engineering/06-rag","06-rag"),
+        R("phases/11-llm-engineering/07-advanced-rag","07-advanced-rag (hybrid + rerank + metadata)"),
+        L("NirDiamant/RAG_Techniques — best hands-on RAG repo","https://github.com/NirDiamant/RAG_Techniques","ext"),
+        L("OpenAI Cookbook","https://github.com/openai/openai-cookbook","ext"),
+        L("Hybrid Search & Re-Ranking in Production RAG (TDS)","https://towardsdatascience.com/hybrid-search-and-re-ranking-in-production-rag/","ext"),
+        L("RAG in Production 2026: GraphRAG, Hybrid, Evals","https://ailearningguides.com/rag-production-patterns-2026/","ext"),
+        L("Optimizing RAG with Hybrid Search & Reranking (VectorHub)","https://superlinked.com/vectorhub/articles/optimizing-rag-with-hybrid-search-reranking","ext"),
+        L("5 Reranking Strategies for Production RAG","https://dev.to/neurolink/5-reranking-strategies-for-production-rag-pipelines-5g4f","ext"),
+     ]},
+
+     { name:"pgvector (your Postgres depth) + Qdrant/Pinecone compare", links:[
+        L("pgvector","https://github.com/pgvector/pgvector","ext"),
+        L("Build a RAG System from Scratch 2026 (Docker, BM25+vector, RAGAS)","https://nerdleveltech.com/guides/rag-hands-on-tutorial","ext"),
+     ], note:"Heuristic: pgvector is right under ~10M chunks / ~100K queries/day; only reach for Qdrant/Pinecone past that." },
+
+     { name:"Evals: Ragas + LLM-as-judge, retrieval precision/recall, Langfuse tracing", links:[
+        R("phases/11-llm-engineering/10-evaluation","RAG/LLM evaluation"),
+        R("phases/10-llms-from-scratch/10-evaluation","model-level evaluation"),
+        R("phases/17-infrastructure-and-production/13-llm-observability","llm-observability"),
+        R("phases/14-agent-engineering/24-agent-observability-platforms","agent-observability-platforms"),
+        L("Ragas docs","https://docs.ragas.io/","ext"),
+        L("Langfuse docs","https://langfuse.com/docs","ext"),
+     ], note:"Target scores: Faithfulness >0.9, Answer Relevancy >0.85, Context Precision >0.8 (low precision → fix retrieval; low faithfulness → fix prompt)." },
+
+     { name:"Project 1: FastAPI RAG service — ingestion → hybrid retrieval → rerank → evals → tracing", deliverable:true, links:[
+        R("phases/19-capstone-projects","19-capstone-projects (end-to-end RAG tracks)"),
+     ]},
+   ]},
+
+ { phase:3, emoji:"🤖", title:"PHASE 3 — Agents + MCP", days:"Day 14–21",
+   topics:[
+     { name:'Anthropic "Building Effective Agents" (read 2×)', links:[
+        L("Building Effective Agents (Anthropic)","https://www.anthropic.com/research/building-effective-agents","ext"),
+        L("Anthropic resource hub","https://resources.anthropic.com/building-effective-ai-agents","ext"),
+        R("phases/14-agent-engineering/12-anthropic-workflow-patterns","anthropic-workflow-patterns"),
+        R("phases/14-agent-engineering/28-orchestration-patterns","orchestration-patterns"),
+        L("lastmile-ai/mcp-agent (implements every Anthropic pattern)","https://github.com/lastmile-ai/mcp-agent","ext"),
+     ]},
+
+     { name:"Agent loop from scratch → LangGraph + PydanticAI", links:[
+        R("phases/14-agent-engineering/01-the-agent-loop","the-agent-loop (from scratch)"),
+        R("phases/14-agent-engineering/13-langgraph-stateful-graphs","langgraph-stateful-graphs"),
+        R("phases/14-agent-engineering/16-openai-agents-sdk","openai-agents-sdk"),
+        R("phases/14-agent-engineering/17-claude-agent-sdk","claude-agent-sdk (matches your Bun + Claude SDK stack)"),
+        R("phases/14-agent-engineering/18-agno-and-mastra-runtimes","agno-and-mastra-runtimes"),
+        R("phases/11-llm-engineering/16-langgraph-state-machines","langgraph-state-machines"),
+        R("phases/11-llm-engineering/17-agent-framework-tradeoffs","agent-framework-tradeoffs"),
+        L("PydanticAI docs (not in repo by name)","https://ai.pydantic.dev/","ext"),
+     ]},
+
+     { name:"Custom MCP server — memory, guardrails, HITL, sandboxing", links:[
+        R("phases/13-tools-and-protocols/06-mcp-fundamentals","mcp-fundamentals"),
+        R("phases/13-tools-and-protocols/07-building-an-mcp-server","building-an-mcp-server"),
+        R("phases/13-tools-and-protocols/08-building-an-mcp-client","building-an-mcp-client"),
+        R("phases/13-tools-and-protocols/09-mcp-transports","mcp-transports"),
+        R("phases/13-tools-and-protocols/10-mcp-resources-and-prompts","mcp-resources-and-prompts"),
+        R("phases/13-tools-and-protocols/11-mcp-sampling","mcp-sampling"),
+        R("phases/13-tools-and-protocols/12-mcp-roots-and-elicitation","mcp-roots-and-elicitation"),
+        R("phases/13-tools-and-protocols/15-mcp-security-tool-poisoning","mcp-security-tool-poisoning"),
+        R("phases/13-tools-and-protocols/16-mcp-security-oauth-2-1","mcp-security-oauth-2-1"),
+        R("phases/13-tools-and-protocols/18-mcp-auth-production","mcp-auth-production"),
+        R("phases/14-agent-engineering/07-memory-virtual-context-memgpt","memory-virtual-context-memgpt"),
+        R("phases/14-agent-engineering/08-memory-blocks-sleep-time-compute","memory-blocks-sleep-time-compute"),
+        R("phases/14-agent-engineering/09-hybrid-memory-mem0","hybrid-memory-mem0"),
+        R("phases/11-llm-engineering/12-guardrails","guardrails"),
+        R("phases/14-agent-engineering/38-verification-gates","verification-gates (HITL)"),
+        R("phases/14-agent-engineering/37-runtime-feedback-loops","runtime-feedback-loops"),
+        L("MCP spec & docs","https://modelcontextprotocol.io/","ext"),
+        L("modelcontextprotocol/python-sdk","https://github.com/modelcontextprotocol/python-sdk","ext"),
+     ], note:"MCP is your niche — this is the deepest chunk of the roadmap (13 dedicated lessons). Double down here." },
+
+     { name:"Project 2: Multi-tool agentic workflow + MCP server + failure handling + cost caps", deliverable:true, links:[
+        R("phases/14-agent-engineering/26-failure-modes-agentic","failure-modes-agentic"),
+        R("phases/14-agent-engineering/27-prompt-injection-defense","prompt-injection-defense"),
+        R("phases/11-llm-engineering/11-caching-cost","caching-cost (cost caps)"),
+        R("phases/14-agent-engineering/30-eval-driven-agent-development","eval-driven-agent-development"),
+        L("NirDiamant/agents-towards-production","https://github.com/NirDiamant/agents-towards-production","ext"),
+        L("Hugging Face Agents Course","https://huggingface.co/learn/agents-course","ext"),
+     ]},
+
+     { name:"Ship 2 small open-source PRs", pr:true, links:[
+        L("python-sdk — good-first-issue","https://github.com/modelcontextprotocol/python-sdk/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22","ext"),
+        L("pydantic-ai — good-first-issue","https://github.com/pydantic/pydantic-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22","ext"),
+     ]},
+   ]},
+
+ { phase:4, emoji:"⚡", title:"PHASE 4 — Production + Scale", days:"Day 22–27",
+   topics:[
+     { name:"Latency/cost: prompt caching, batching, streaming, semantic caching, model routing", links:[
+        R("phases/17-infrastructure-and-production/14-prompt-semantic-caching","prompt-semantic-caching"),
+        R("phases/17-infrastructure-and-production/15-batch-apis","batch-apis"),
+        R("phases/17-infrastructure-and-production/16-model-routing","model-routing (cheap→frontier)"),
+        R("phases/13-tools-and-protocols/21-llm-routing-layer","llm-routing-layer"),
+        R("phases/11-llm-engineering/15-prompt-caching","prompt-caching"),
+        R("phases/17-infrastructure-and-production/08-inference-metrics-goodput","inference-metrics-goodput"),
+     ]},
+
+     { name:"Observability: Langfuse / LangSmith dashboards", links:[
+        R("phases/17-infrastructure-and-production/13-llm-observability","llm-observability"),
+        R("phases/13-tools-and-protocols/20-opentelemetry-genai","opentelemetry-genai"),
+        L("Langfuse","https://langfuse.com/docs","ext"),
+        L("LangSmith","https://docs.smith.langchain.com/","ext"),
+     ]},
+
+     { name:"Fine-tuning literacy: LoRA / QLoRA / DPO; when RAG beats fine-tuning", links:[
+        R("phases/11-llm-engineering/08-fine-tuning-lora","fine-tuning-lora"),
+        R("phases/10-llms-from-scratch/06-instruction-tuning-sft","instruction-tuning-sft"),
+        R("phases/10-llms-from-scratch/07-rlhf","rlhf"),
+        R("phases/10-llms-from-scratch/08-dpo","dpo"),
+        R("phases/10-llms-from-scratch/11-quantization","quantization (QLoRA context)"),
+     ], note:'"When does RAG beat fine-tuning?" is a top interview trap — have a crisp answer.' },
+
+     { name:"Local inference: Ollama + vLLM", links:[
+        R("phases/17-infrastructure-and-production/04-vllm-serving-internals","vllm-serving-internals"),
+        R("phases/17-infrastructure-and-production/28-self-hosted-serving-selection","self-hosted-serving-selection"),
+        L("Ollama","https://github.com/ollama/ollama","ext"),
+        L("vLLM docs","https://docs.vllm.ai/","ext"),
+     ]},
+
+     { name:'Project 3 (capstone): "Used-car AI assistant" — RAG + agent + evals, Dockerized on AWS, P95 + cost dashboard', deliverable:true, links:[
+        R("phases/19-capstone-projects","19-capstone-projects (17 products + 9 deep-build tracks)"),
+        R("phases/17-infrastructure-and-production/23-sre-for-ai","sre-for-ai"),
+        R("phases/17-infrastructure-and-production/27-finops-llms","finops-llms"),
+     ]},
+   ]},
+
+ { phase:5, emoji:"🎤", title:"SPRINT — Interview Mode", days:"Day 28–30",
+   topics:[
+     { name:"6 mocks (2 RAG design, 2 agent design, 2 LLM system design)", links:[
+        R("phases/14-agent-engineering/19-benchmarks-swebench-gaia","benchmarks-swebench-gaia"),
+        R("phases/14-agent-engineering/28-orchestration-patterns","orchestration-patterns"),
+        L("/check-understanding self-assessment skill","https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/.claude/skills","ext"),
+     ], note:"Record each, log 3 fumbles per mock." },
+
+     { name:"Multi-agent design rounds", links:[
+        R("phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern","supervisor-orchestrator-pattern"),
+        R("phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink","failure-modes-mast-groupthink"),
+     ]},
+
+     { name:"Resume reframe + outreach blast (Spinny metrics + 3 AI projects)", links:[
+        L("Not repo material — your 6-tab tracker + Spinny metrics","#","ext"),
+     ], note:"265M-row schema, 25K invoices/day, 2h→<30min P95 + the 3 projects you built above." },
+   ]},
+];
+
+// ---- render ----
+const phasesEl = document.getElementById('phases');
+let totalItems = 0;
+DATA.forEach(p=>{
+  const topics = p.topics.map((t,i)=>{
+    const id = `p${p.phase}t${i}`;
+    totalItems++;
+    const linksHtml = t.links.map(l=>{
+      const cls = l.source==='repo'?'repo':'ext';
+      const tag = l.source==='repo'?'REPO':'EXT';
+      const href = l.url==='#' ? '' : `href="${l.url}" target="_blank"`;
+      return `<div class="link-row"><span class="src ${cls}">${tag}</span><a ${href}>${l.label}</a></div>`;
+    }).join('');
+    let badge='';
+    if(t.deliverable) badge='<span class="badge deliv">✅ deliverable</span>';
+    if(t.pr) badge='<span class="badge pr">🟢 PR</span>';
+    const note = t.note?`<div class="note">${t.note}</div>`:'';
+    const search = (t.name+' '+t.links.map(l=>l.label).join(' ')).toLowerCase();
+    return `<div class="topic" data-search="${search.replace(/"/g,'')}">
+      <div class="topic-head">
+        <input type="checkbox" class="cbx" id="${id}" data-id="${id}">
+        <div><span class="topic-name">${t.name}</span>${badge}</div>
+      </div>
+      <div class="links">${linksHtml}</div>${note}
+    </div>`;
+  }).join('');
+
+  phasesEl.insertAdjacentHTML('beforeend', `
+    <div class="phase" data-phase="${p.phase}">
+      <div class="phase-head">
+        <span class="phase-emoji">${p.emoji}</span>
+        <div class="phase-title"><h2>${p.title}</h2><div class="days">${p.days}</div></div>
+        <div class="phase-bar"><i></i></div>
+        <div class="phase-count">0/${p.topics.length}</div>
+        <span class="caret">▼</span>
+      </div>
+      <div class="phase-body">${topics}</div>
+    </div>`);
+});
+
+// ---- state / localStorage ----
+const KEY='ai-roadmap-progress-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const save=s=>localStorage.setItem(KEY, JSON.stringify(s));
+let state = load();
+
+const C = 289; // circumference
+function refresh(){
+  let done=0;
+  document.querySelectorAll('.phase').forEach(ph=>{
+    const boxes=ph.querySelectorAll('.cbx');
+    let d=0;
+    boxes.forEach(b=>{
+      b.checked = !!state[b.dataset.id];
+      b.closest('.topic').classList.toggle('done', b.checked);
+      if(b.checked){d++; done++;}
+    });
+    const total=boxes.length;
+    ph.querySelector('.phase-bar i').style.width = total?`${d/total*100}%`:'0';
+    ph.querySelector('.phase-count').textContent = `${d}/${total}`;
+  });
+  const pct = totalItems?Math.round(done/totalItems*100):0;
+  document.getElementById('ringPct').textContent = pct+'%';
+  document.getElementById('ringCount').textContent = `${done} / ${totalItems}`;
+  document.getElementById('ringFg').style.strokeDashoffset = C - C*pct/100;
+}
+
+document.addEventListener('change', e=>{
+  if(e.target.classList.contains('cbx') && !e.target.classList.contains('qrev')){
+    const id=e.target.dataset.id;
+    if(e.target.checked) state[id]=1; else delete state[id];
+    save(state); refresh();
+  }
+});
+
+// collapse / expand
+document.addEventListener('click', e=>{
+  const head=e.target.closest('.phase-head');
+  if(head && !e.target.classList.contains('cbx')){
+    head.closest('.phase').classList.toggle('collapsed');
+  }
+});
+document.getElementById('expandAll').onclick=()=>document.querySelectorAll('.phase').forEach(p=>p.classList.remove('collapsed'));
+document.getElementById('collapseAll').onclick=()=>document.querySelectorAll('.phase').forEach(p=>p.classList.add('collapsed'));
+
+// filter chips
+document.getElementById('filterBar').onclick=e=>{
+  const chip=e.target.closest('.chip'); if(!chip)return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  const ph=chip.dataset.phase;
+  document.querySelectorAll('.phase').forEach(p=>{
+    p.classList.toggle('hide', ph!=='all' && p.dataset.phase!==ph);
+  });
+};
+
+// search
+document.getElementById('search').oninput=e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.phase').forEach(p=>{
+    let any=false;
+    p.querySelectorAll('.topic').forEach(t=>{
+      const hit=!q || t.dataset.search.includes(q);
+      t.classList.toggle('hide', !hit);
+      if(hit)any=true;
+    });
+    if(!p.classList.contains('hide')) p.style.display = any?'':'none';
+    if(any&&q) p.classList.remove('collapsed');
+  });
+};
+
+// reset
+const toast=document.getElementById('toast');
+function showToast(msg){toast.textContent=msg; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),1800);}
+document.getElementById('reset').onclick=()=>{
+  if(confirm('Clear all progress? This cannot be undone.')){
+    state={}; save(state); refresh(); showToast('Progress reset');
+  }
+};
+
+/* ============================ INTERVIEW Q&A ============================ */
+const QA=[
+ // ---------- LLM CORE ----------
+ {c:'core', q:'Explain self-attention. Why did transformers replace RNNs?', a:[
+  `Self-attention lets every token attend to every other token: weights come from query·key similarity (scaled dot-product, softmax over keys) and produce a weighted sum of value vectors.`,
+  `Each token gets three learned projections — Query (what I want), Key (what I offer), Value (what I pass on): attention(Q,K,V)=softmax(QKᵀ/√dₖ)·V.`,
+  `Multi-head attention runs several attention computations in parallel subspaces, capturing different relations (syntax, coreference, position) at once, then concatenates.`,
+  `It replaced RNNs because attention is fully parallel across positions (no sequential recurrence), so it trains far faster on GPUs and scales to huge data.`,
+  `Long-range dependencies: any two tokens are one hop apart (O(1) path) vs O(n) for RNNs, so gradients do not vanish over distance.`,
+  `Cost: attention is O(n²·d) in sequence length — the quadratic term is why long context is expensive and drives FlashAttention and sparse variants.`,
+  `Position is injected separately (sinusoidal / learned / RoPE) because attention itself is permutation-invariant.`,
+  `Decoder LLMs use causal masking so a token attends only to earlier tokens, enabling next-token prediction.`,
+  `Tip: be able to write the scaled-dot-product formula and explain the /√dₖ term (keeps softmax gradients stable as dimension grows).`]},
+
+ {c:'core', q:'What is the KV cache and why does it matter for inference?', a:[
+  `During autoregressive decoding the model emits one token at a time; without caching it recomputes keys/values for all prior tokens every step — O(n²) redundant work.`,
+  `The KV cache stores Key/Value tensors for past tokens, so each step only computes Q/K/V for the new token and attends against the cache.`,
+  `This turns per-token decode from quadratic toward linear — the single biggest inference speedup for long generations.`,
+  `Memory cost ≈ 2 × layers × heads × head_dim × seq_len × batch × dtype_bytes; it grows linearly with context and batch and often dominates GPU memory.`,
+  `That memory pressure is why long-context and high-concurrency serving is hard — it caps how many requests fit on a GPU.`,
+  `Optimizations: PagedAttention (vLLM) cuts fragmentation; MQA/GQA share K/V across heads; FP8/INT8 cache quantization halves it.`,
+  `Prefill (process whole prompt in parallel, compute-bound) vs decode (one token, memory-bandwidth-bound); disaggregating them is a 2025 serving trend.`,
+  `Provider-side prompt caching is the API cousin: cached KV for a stable prefix is reused across requests, cutting cost and time-to-first-token.`,
+  `Tip: connect it to why stuffing everything into context is costly — every cached token costs memory and bandwidth on every decode step.`]},
+
+ {c:'core', q:'How do temperature, top-p, and top-k affect generation?', a:[
+  `The model outputs logits → softmax → a probability distribution over the vocabulary; these parameters reshape that distribution before sampling.`,
+  `Temperature scales logits before softmax: T<1 sharpens (more deterministic), T>1 flattens (more random); T→0 approaches greedy argmax.`,
+  `Top-k truncates to the k most-likely tokens then renormalizes — a fixed-size candidate pool.`,
+  `Top-p (nucleus) keeps the smallest set whose cumulative probability ≥ p, so the pool adapts to the model confidence.`,
+  `Top-p is usually preferred over top-k because it adapts — narrow when certain, wider when uncertain.`,
+  `Use low temp / greedy for deterministic tasks (extraction, classification, code-with-tests, structured output); higher temp for brainstorming.`,
+  `For reproducibility set temperature≈0 and a fixed seed where supported — essential for evals and debugging.`,
+  `Defaults around temp 0.7 + top-p 0.9; cranking both at once compounds randomness and hurts coherence.`,
+  `Tip: temperature changes the distribution shape; top-p/top-k change which tokens are eligible — different stages of the same pipeline.`]},
+
+ {c:'core', q:'How does tokenization (BPE) work, and why does it matter?', a:[
+  `Tokenizers map text to integer IDs; modern LLMs use subword schemes (BPE, WordPiece, SentencePiece/Unigram) — between char- and word-level.`,
+  `BPE starts from bytes/chars and greedily merges the most frequent adjacent pairs into a fixed vocab, so common words are one token and rare words split.`,
+  `Byte-level BPE (GPT) works on raw bytes, so it never hits out-of-vocabulary — any Unicode is representable.`,
+  `Token count ≠ word count: ~1 token ≈ 4 chars / 0.75 English words; this drives context limits and per-token billing.`,
+  `Non-English text and code tokenize less efficiently (more tokens per char), inflating cost and latency — a real fairness/cost issue.`,
+  `Tokenization shapes behavior: digit splitting hurts arithmetic; odd splits cause subtle bugs (the classic strawberry r-counting failure).`,
+  `Context windows are measured in tokens (prompt + completion); chunking, truncation, and cost estimates must use tokens, not characters.`,
+  `Use the model own tokenizer (tiktoken for OpenAI, the HF tokenizer for open models) to count and budget accurately — counts differ by model.`,
+  `Tip: be ready to explain why count tokens, not words matters for both cost and context management.`]},
+
+ {c:'core', q:'What are embeddings, and how do you choose an embedding model?', a:[
+  `An embedding maps text to a dense fixed-length vector so semantic similarity ≈ geometric proximity (cosine/dot product) — enabling search, clustering, classification.`,
+  `They power RAG retrieval: query and chunks are embedded once, then approximate nearest-neighbor (ANN) search finds relevant chunks fast.`,
+  `Selection criteria: retrieval quality (check MTEB for your domain/language), dimension (storage + speed), max input length, cost, and self-host vs API.`,
+  `Match the model to task and domain — a general model can underperform on code, legal, or medical text; domain-tuned embeddings help.`,
+  `Dimension trade-off: higher dims capture more nuance but cost more storage/compute; Matryoshka embeddings let you truncate dims with graceful degradation.`,
+  `Normalize vectors and pick the matching metric (cosine for normalized, dot otherwise); be consistent between indexing and query time.`,
+  `Critical gotcha: use the same model and version for documents and queries; switching models means re-embedding the whole corpus.`,
+  `Asymmetric search benefits from query/document prefixes or instruction-tuned embedders (query: / passage:) — noticeable retrieval gains.`,
+  `Tip: say you would evaluate embeddings on YOUR data with retrieval precision/recall, not just trust a leaderboard.`]},
+
+ // ---------- RAG ----------
+ {c:'rag', q:'Walk through a production RAG pipeline end to end.', a:[
+  `Ingestion: load/parse sources (PDF/HTML/DB), clean, and split into chunks with metadata (source, section, timestamp, permissions).`,
+  `Embed chunks and store vectors + metadata in a vector store (pgvector/Qdrant); optionally also build a BM25/keyword index for hybrid.`,
+  `Query time: optionally rewrite/expand (decomposition, HyDE), embed the query, run ANN retrieval (top-k), and apply metadata filters (tenant, recency, ACL).`,
+  `Hybrid retrieval: fuse dense (semantic) + sparse (BM25) results with Reciprocal Rank Fusion to catch both meaning and exact-term matches.`,
+  `Rerank the candidate set with a cross-encoder, then keep the top few — the biggest single quality lever after retrieval.`,
+  `Assemble context within the token budget, with citations/source markers and a grounding instruction (answer only from context).`,
+  `Generate the answer, return it with citations; optionally a groundedness check before responding.`,
+  `Observability + evals wrap it all: trace each stage (Langfuse) and measure retrieval (precision/recall) + generation (faithfulness, relevancy) with Ragas/LLM-judge.`,
+  `Production concerns: incremental re-indexing, freshness, multi-tenant isolation, caching, and a graceful fallback when nothing relevant is retrieved.`]},
+
+ {c:'rag', q:'What chunking strategies exist and how do you choose?', a:[
+  `Chunking splits documents into focused, self-contained retrieval units — too big dilutes relevance and wastes context; too small loses meaning.`,
+  `Fixed-size (by tokens) with ~10–20% overlap is the simple baseline; overlap preserves context so sentences are not cut mid-thought.`,
+  `Structure-aware chunking (headings, paragraphs, Markdown/code blocks) respects natural boundaries and usually beats blind fixed-size.`,
+  `Semantic chunking splits where embedding similarity drops (topic shifts) — higher quality, more compute at ingest.`,
+  `Match chunk size to content and the embedding model sweet spot (often ~256–512 tokens for prose); test, do not guess.`,
+  `Attach metadata to each chunk (source, section, page, date, permissions) for filtering, citations, and tenancy.`,
+  `Advanced: small-to-big / parent-document (retrieve precise small chunks, feed the larger parent to the LLM) and sentence-window retrieval.`,
+  `Contextual retrieval (prepend a short doc-level summary to each chunk before embedding) markedly improves retrieval — a 2024/25 best practice.`,
+  `Tip: there is no universal size — frame it as a precision/recall + context-budget trade-off tuned empirically on your eval set.`]},
+
+ {c:'rag', q:'Why hybrid search (BM25 + vector) and reranking? How do they work?', a:[
+  `Dense (vector) search captures meaning but misses exact terms, IDs, rare keywords, and acronyms; sparse (BM25) nails lexical matches but misses paraphrase.`,
+  `Hybrid runs both and fuses results — semantic recall + lexical precision — and consistently beats either alone in production.`,
+  `Reciprocal Rank Fusion (RRF) is the common, tuning-light fusion: score = Σ 1/(k+rank) across retrievers — robust without score normalization.`,
+  `Reranking takes the fused top-N (50–100) and scores each (query, doc) pair with a cross-encoder, which attends jointly and is far more accurate than the bi-encoder.`,
+  `The two-stage shape — cheap recall then expensive precise rerank — is the standard cost/quality compromise; you only rerank a small set.`,
+  `Rerankers (Cohere Rerank, BGE-reranker, cross-encoders) typically lift answer quality the most for the least pipeline change.`,
+  `Trade-off: reranking adds latency and cost per query; tune N (candidates in) and top-k (kept out) against your latency budget.`,
+  `Metadata filtering complements both: restrict by tenant/recency/ACL before or during retrieval for correctness and security.`,
+  `Tip: cite that hybrid + rerank materially raises faithfulness/precision over naive dense retrieval — use the precision/recall framing.`]},
+
+ {c:'rag', q:'How do you evaluate a RAG system?', a:[
+  `Evaluate retrieval and generation separately — most RAG failures are retrieval failures, and you cannot fix what you cannot isolate.`,
+  `Retrieval metrics: context precision (are retrieved chunks relevant?), context recall (did we get all needed chunks?), plus hit-rate/MRR/nDCG against a labeled set.`,
+  `Generation metrics: faithfulness/groundedness (is the answer supported by context?), answer relevancy, and correctness vs a reference.`,
+  `Ragas operationalizes these (faithfulness, answer relevancy, context precision/recall) via LLM-as-judge — good for CI gating.`,
+  `LLM-as-judge scales human judgment but needs a strong judge, clear rubrics, pairwise comparison, and care for position/verbosity bias.`,
+  `Build a golden set of representative (question, ground-truth, ideal-context) examples from real queries — the highest-leverage artifact.`,
+  `Diagnose by metric: low context precision → fix retrieval (chunking, hybrid, rerank, filters); high precision but low faithfulness → fix the prompt/grounding.`,
+  `Gate CI on targets and regressions (e.g., faithfulness >0.9, answer relevancy >0.85, context precision >0.8) and trace live traffic for drift.`,
+  `Tip: stress evals before vibes — you ship only when the eval set improves, and you always separate retrieval from generation.`]},
+
+ {c:'rag', q:'How do you detect and reduce hallucinations in RAG?', a:[
+  `Define it: fluent output that is unsupported or factually wrong — either ungrounded (not in context) or factually false.`,
+  `Root causes: missing/irrelevant context, over-reliance on parametric memory, ambiguous prompts, decoding randomness, and stale data.`,
+  `Grounding is the primary fix: good retrieval + an instruction to answer only from provided context and to say I do not know when context is insufficient.`,
+  `Force citations/attributions so every claim maps to a source — this both reduces and exposes hallucinations.`,
+  `Lower temperature for factual tasks and constrain outputs (structured output / schemas) to reduce free-form invention.`,
+  `Add a verification pass: a groundedness/NLI check or a second LLM call confirming each claim is supported before returning.`,
+  `Improve retrieval (hybrid + rerank + better chunking) — better context is the most effective reducer; reported 40–60% hallucination reductions vs base models.`,
+  `Measure it: faithfulness scores, contradiction/NLI checks, and human spot-checks on a golden set; track the rate as a release gate.`,
+  `Tip: you cannot eliminate hallucination, you engineer it down via grounding + verification + evals, and design graceful abstention.`]},
+
+ // ---------- AGENTS + MCP ----------
+ {c:'agents', q:'Describe the core agent loop. When do you use an agent vs a workflow?', a:[
+  `Core loop: model gets goal + tools → decides an action (tool call) or final answer → tool executes → result is appended to context → repeat until done or budget hit.`,
+  `It is a while-loop where the LLM is the controller; key parts are the system prompt, tool schemas, the running message history, and a stop condition.`,
+  `Tools are functions with typed schemas; the model emits structured tool calls (function calling), your runtime executes and returns observations.`,
+  `Anthropic framing: workflows have predetermined code paths orchestrating LLM steps; agents let the LLM dynamically direct its own steps and tool use.`,
+  `Prefer the simplest thing that works — single call + retrieval, then workflows; reach for a full agent only when the task needs open-ended dynamic decisions.`,
+  `Workflows (prompt chaining, routing, parallelization, orchestrator-worker) are predictable, cheaper, easier to debug; agents are flexible but costlier and less predictable.`,
+  `Essential guardrails: max iterations/turns, token/cost budget, timeouts, and validation of tool inputs/outputs to stop runaway loops.`,
+  `Failure handling: retries with backoff, feeding tool errors back into context for self-correction, and a reflection/critic step for hard tasks.`,
+  `Tip: lead with do I even need an agent? — reaching for agents last signals production maturity.`]},
+
+ {c:'agents', q:'What is MCP and what problem does it solve?', a:[
+  `MCP (Model Context Protocol) is an open standard (Anthropic, late 2024) connecting LLM apps to external tools, data, and prompts via a uniform client-server interface.`,
+  `Problem: the M×N integration explosion — every app re-implementing every tool integration; MCP makes it M+N by standardizing the contract.`,
+  `Architecture: an MCP host/client talks to MCP servers that expose Tools (callable functions), Resources (readable context), and Prompts (reusable templates).`,
+  `Transports: stdio for local servers and HTTP (streamable HTTP / SSE) for remote — the same server works locally or hosted.`,
+  `It decouples tool authors from app authors: anyone publishes a server (GitHub, DB, Slack) and any MCP-capable client (Claude Desktop, IDEs, your agent) uses it without bespoke glue.`,
+  `Security is first-class and a known risk area: tool poisoning, injection via tool descriptions, over-broad scopes — MCP added OAuth 2.1 and there are gateway/registry patterns.`,
+  `Beyond tools: Resources feed context, Prompts standardize workflows, and newer features add sampling, roots, and elicitation.`,
+  `Leverage: build one MCP server for your domain and it is instantly reusable across every MCP-aware agent — strong if you own a niche.`,
+  `Tip: contrast MCP (standardized integration layer) with plain function calling (per-app, bespoke) — the USB-C-for-tools analogy.`]},
+
+ {c:'agents', q:'How do you give an agent memory?', a:[
+  `Distinguish short-term (the context window / conversation buffer) from long-term (persisted across sessions) — solved differently.`,
+  `Short-term management: keep recent turns, summarize older ones (rolling summary), trim to fit the window; context is finite and every token costs latency/$.`,
+  `Long-term memory is typically RAG over a memory store: write salient facts/events as embeddings and retrieve relevant ones at query time.`,
+  `Name the types: episodic (what happened), semantic (facts/preferences), procedural (learned skills/instructions).`,
+  `MemGPT/virtual-context pattern: treat the window like RAM and an external store like disk, with the agent paging info in/out via tools.`,
+  `Tooling: mem0, Letta/MemGPT, or a plain vector DB + remember/recall tools; write policies decide what to store to avoid memory bloat.`,
+  `Challenges: deciding what to store, staleness/conflicting facts, retrieval precision, and privacy/PII handling and deletion.`,
+  `Sleep-time / reflection: periodically consolidate and summarize memories offline so recall stays cheap and relevant.`,
+  `Tip: frame memory as context engineering + retrieval, and call out the write-policy and forgetting problem rather than treating it as a magic feature.`]},
+
+ {c:'agents', q:'What are common agent failure modes, including prompt injection, and how do you handle them?', a:[
+  `Common failures: infinite/looping tool calls, error cascades, hallucinated tool arguments, getting stuck, and compounding errors over long horizons.`,
+  `Prompt injection: malicious instructions embedded in tool output, retrieved docs, or web content that hijack the agent (ignore previous instructions, exfiltrate X).`,
+  `Indirect injection is the dangerous variant — the untrusted data the agent reads (a page, email, doc) carries the attack, not the user.`,
+  `Defenses: separate trusted system instructions from untrusted data, never grant tools blanket authority, and treat all tool/retrieval output as untrusted.`,
+  `Least privilege: scope tool permissions tightly and require human confirmation for irreversible/high-impact actions (payments, deletes, sends).`,
+  `Sandboxing: run code execution and side-effecting tools in isolated environments with network/filesystem allow-lists.`,
+  `Robustness: max-iteration/cost caps, timeouts, output validation against schemas, and feeding tool errors back for graceful recovery.`,
+  `Detection: trace every step, log tool calls, and add guardrail classifiers (injection/PII/toxicity) on inputs and outputs.`,
+  `Tip: state plainly that prompt injection has no complete fix — you layer least-privilege + HITL + isolation + monitoring to reduce blast radius.`]},
+
+ {c:'agents', q:'How do you enforce cost caps, guardrails, and human-in-the-loop for agents?', a:[
+  `Cost caps: enforce per-request and per-session token/dollar budgets and a max tool-iteration count; hard-stop with a graceful failure when exceeded.`,
+  `Model routing: send easy steps to a cheap/small model and escalate to frontier only when needed (cheap→frontier cascade) — a large cost lever.`,
+  `Caching: prompt caching for stable system prompts/tools and semantic caching for repeated queries cut both cost and latency.`,
+  `Input guardrails: validate/sanitize input, classify for injection/PII/abuse, and constrain with schemas before the model acts.`,
+  `Output guardrails: schema/format validation, groundedness/toxicity/PII checks, and refusal handling before returning or acting.`,
+  `Human-in-the-loop: require approval for irreversible or high-risk actions via a clear propose → confirm → execute step.`,
+  `Observability: track tokens, cost, latency, and tool-error rate per request; set dashboards and budget alerts per tenant/feature.`,
+  `Eval-driven + canaries: gate releases on an eval suite and roll out via shadow/canary so regressions are caught before full traffic.`,
+  `Tip: tie guardrail strength to the action reversibility and blast radius — cheap reads need little, irreversible writes need HITL.`]},
+
+ // ---------- FINE-TUNING ----------
+ {c:'ft', q:'RAG vs fine-tuning — when do you use each? (the trap)', a:[
+  `RAG changes what the model can see at runtime (inject external knowledge); fine-tuning changes how it behaves by updating weights — different axes, not competitors.`,
+  `Use RAG for knowledge that is large, volatile, proprietary, or needs citations/freshness — you update the index, not the model, and get attribution.`,
+  `Use fine-tuning for behavior: consistent format/style/tone, domain jargon, a narrow task, structured output, or a skill the base model lacks.`,
+  `RAG pros: fresh, auditable, cheap to update, easy to add/remove data (honors deletion); cons: retrieval can fail, larger prompts cost more.`,
+  `Fine-tuning pros: lower per-request tokens, faster (no retrieval), reliable behavior; cons: expensive to retrain, static knowledge, can forget, harder to audit.`,
+  `The mature answer: combine them — fine-tune for stable behavior + RAG for volatile knowledge (volatile → retrieval, stable behavior → weights).`,
+  `Try the cheaper rungs first: prompt engineering and few-shot before either; many problems need neither.`,
+  `2025 evidence (LaRA benchmark): no silver bullet — the right choice depends on task type, context length, and retrieval quality; decide empirically.`,
+  `Tip: this is a trap — never say fine-tune to add knowledge; say RAG for knowledge, fine-tune for behavior, and combine.`]},
+
+ {c:'ft', q:'Explain LoRA and QLoRA.', a:[
+  `Full fine-tuning updates all weights — huge memory (optimizer states + gradients for billions of params) and storage per task; PEFT avoids that.`,
+  `LoRA (Low-Rank Adaptation) freezes the base model and injects small trainable low-rank matrices (A·B, rank r) into layers; only those train.`,
+  `Insight: fine-tuning weight updates are approximately low-rank, so a tiny fraction of parameters (often <1%) captures the adaptation.`,
+  `Benefits: far less GPU memory, fast training, tiny adapter checkpoints (MBs), and many task adapters can share one base model and be swapped.`,
+  `Key hyperparameters: rank r (capacity), alpha (scaling), target modules (which projections get adapters), and dropout.`,
+  `QLoRA adds 4-bit quantization (NF4) of the frozen base + LoRA on top, with paged optimizers — fine-tunes very large models on a single GPU.`,
+  `QLoRA innovations: 4-bit NormalFloat, double quantization, and paged optimizers for memory spikes — near full-fine-tune quality at a fraction of memory.`,
+  `Trade-offs: PEFT may slightly trail full fine-tuning on hard tasks; quantization adds overhead; pick rank/targets per task.`,
+  `Tip: say LoRA = freeze + low-rank adapters; QLoRA = LoRA + 4-bit base, and why it democratized fine-tuning.`]},
+
+ {c:'ft', q:'SFT vs RLHF vs DPO — what is the difference?', a:[
+  `Three stages of aligning a base LLM: pretraining (next-token at web scale) → SFT → preference optimization (RLHF or DPO).`,
+  `SFT (supervised / instruction tuning): train on curated (instruction, ideal-response) pairs so the model follows instructions and adopts a format.`,
+  `RLHF: train a reward model from human preference comparisons, then optimize the policy with RL (PPO) to maximize reward while staying near the SFT model (KL penalty).`,
+  `RLHF is powerful but complex and unstable: multiple models, reward hacking, and heavy tuning — operationally hard.`,
+  `DPO (Direct Preference Optimization) skips the explicit reward model and RL loop, optimizing directly on preference pairs with a classification-style loss.`,
+  `DPO is simpler, more stable, and cheaper than PPO-RLHF and is now a common default; variants include IPO, KTO, ORPO.`,
+  `All preference methods need good preference data (chosen vs rejected) — data quality dominates the outcome.`,
+  `Constitutional AI / RLAIF replaces some human labels with AI feedback against a set of principles to scale alignment.`,
+  `Tip: sequence them clearly — SFT teaches the task, preference tuning teaches what humans prefer — and note DPO largely supplanting PPO on cost/stability.`]},
+
+ {c:'ft', q:'How do you build an eval set and measure LLM quality?', a:[
+  `Start from real/representative tasks: a golden dataset of inputs with reference outputs or rubrics — the foundation everything gates on.`,
+  `Pick metrics by task: exact-match/F1 for extraction, pass@k + unit tests for code, faithfulness/relevancy for RAG, win-rate for open-ended generation.`,
+  `Prefer deterministic checks where possible (schema validation, regex, asserts, tool-execution success) before reaching for LLM-judges.`,
+  `LLM-as-judge for subjective quality: clear rubric, strong judge model, pairwise comparison, and randomized order to fight position/verbosity bias.`,
+  `Combine offline evals (CI gate on the golden set) with online signals (thumbs, task-completion, A/B tests) for ground truth.`,
+  `Track per-slice, not just aggregate — break results down by query type, language, difficulty to catch regressions hidden by averages.`,
+  `Make evals part of CI/CD: every prompt/model/retrieval change runs the suite; block merges on regressions and version the eval set.`,
+  `Watch for contamination and overfitting to the eval set; refresh it with new production failure cases (a feedback flywheel).`,
+  `Tip: evals before vibes — measure changes against a versioned golden set rather than eyeballing outputs.`]},
+
+ // ---------- PRODUCTION ----------
+ {c:'prod', q:'How do you reduce LLM latency in production?', a:[
+  `Stream tokens (SSE) so time-to-first-token (TTFT) is what users feel, not total time — the biggest perceived-latency win for chat.`,
+  `Use the smallest model that meets quality; route easy requests to fast/cheap models and reserve frontier models for hard ones.`,
+  `Shrink the prompt: less context = faster prefill (attention is quadratic in length); trim retrieved chunks, summarize history, drop dead instructions.`,
+  `Prompt caching reuses KV for stable prefixes (system prompt, few-shot, tools) → big TTFT and cost reduction on repeated structure.`,
+  `KV cache, continuous batching, and PagedAttention (vLLM) maximize throughput while keeping per-request latency low under load.`,
+  `Speculative decoding: a small draft model proposes tokens the big model verifies in parallel — faster decode with no quality loss.`,
+  `Parallelize independent work: fire concurrent tool calls / retrieval and run guardrail checks alongside rather than serially.`,
+  `For agents, the dominant latency is the number of sequential LLM/tool steps (1–3s each) — reduce round-trips, not just per-call time.`,
+  `Tip: separate TTFT (streaming, prefill, caching) from total latency (model size, step count) and optimize the one users perceive.`]},
+
+ {c:'prod', q:'How do you reduce LLM cost?', a:[
+  `Cost ≈ input tokens × price + output tokens × price (output usually pricier) — so token reduction is the master lever.`,
+  `Model routing / cascades: cheap model first, escalate to frontier only on hard or low-confidence cases — can cut spend dramatically.`,
+  `Prompt caching for stable prefixes (system prompt, tools, few-shot) — cached input tokens are heavily discounted.`,
+  `Semantic caching: serve cached answers for semantically equivalent queries via embedding-similarity lookup — avoids the LLM call on hits.`,
+  `Batch API for non-real-time workloads (evals, backfills, summarization) — large discount for async throughput.`,
+  `Trim context: shorter prompts, tighter retrieval (rerank → keep top few), summarized history; every saved token is recurring savings.`,
+  `Cap output: set max_tokens, ask for concise/structured output, and use stop sequences to avoid paying for rambling.`,
+  `Right-size fine-tuning vs RAG: fine-tuning can lower per-request tokens for high-volume narrow tasks; RAG avoids retraining cost.`,
+  `Tip: quantify with tokens × price × QPS, name routing + caching as the highest-ROI moves, and track cost per request in observability.`]},
+
+ {c:'prod', q:'Prompt caching vs semantic caching — what is the difference?', a:[
+  `Two different layers: prompt caching is at the model/inference layer; semantic caching is at the application layer in front of the model.`,
+  `Prompt (KV/prefix) caching reuses the computed KV state for an identical prompt prefix across requests — you still call the model, but prefill is cheaper/faster.`,
+  `It needs an exact-prefix match, so you put the stable part (system prompt, tools, few-shot, big context) first to maximize hits.`,
+  `Wins: lower TTFT and discounted input tokens; ideal for repeated system prompts, long shared context, and multi-turn chats.`,
+  `Semantic caching stores past (query → response) pairs; a new query is embedded and, if similarity exceeds a threshold, the cached response is returned — no model call.`,
+  `Wins: eliminates the LLM call for repeated/similar questions (FAQs, common queries) — the biggest saving when hit-rate is high.`,
+  `Risk of semantic caching: false hits return a stale/wrong answer for a subtly different query — tune the threshold, scope by user/context, set TTLs.`,
+  `Use both: semantic cache catches repeat questions; prompt cache discounts the prefix for everything that does hit the model.`,
+  `Tip: prompt caching makes the call cheaper; semantic caching avoids the call — and flag the correctness risk of semantic thresholds.`]},
+
+ {c:'prod', q:'Design a high-throughput LLM serving system.', a:[
+  `Clarify requirements first: QPS, prompt/output length, latency SLO (TTFT vs total), self-hosted vs API, cost ceiling — size around tokens/sec, not requests/sec.`,
+  `High level: gateway/load balancer → request queue → inference servers (vLLM/TGI/SGLang) on GPUs → caching layers → observability; autoscale on GPU/queue depth.`,
+  `Use an inference engine with continuous batching + PagedAttention to maximize GPU utilization; batch concurrent requests to amortize overhead.`,
+  `Separate prefill (compute-bound) and decode (memory-bandwidth-bound); disaggregated prefill/decode and KV-cache locality help at scale.`,
+  `Caching tiers: semantic cache up front (skip the model) and prompt/prefix caching for shared context — both cut GPU load and cost.`,
+  `Model routing: small models for easy traffic, big for hard; quantize (FP8/INT8) to fit more per GPU and raise throughput.`,
+  `Reliability: rate limiting, a queue with backpressure, timeouts, fallback to a cheaper model on overload, multi-region HA, graceful degradation.`,
+  `Observability + scaling: track TTFT, tokens/sec, queue depth, GPU util, cost/req; autoscale (K8s) on those; load-test and use canary/shadow rollouts.`,
+  `Tip: drive the discussion with trade-offs (latency vs throughput vs cost) and name concrete tools (vLLM, PagedAttention, speculative decoding) to show depth.`]},
+
+ {c:'prod', q:'How do you do observability and tracing for LLM apps?', a:[
+  `LLM apps need tracing because they are non-deterministic, multi-step, and fail silently (plausible-but-wrong) — logs alone are not enough.`,
+  `Trace the full request as a tree of spans: retrieval, each LLM call (prompt, response, tokens, latency, cost), tool calls, and guardrail checks.`,
+  `Capture per-call metadata: model, prompt/version, token counts, cost, latency, temperature, and the actual inputs/outputs for replay.`,
+  `Use OpenTelemetry GenAI semantic conventions so traces are vendor-neutral and integrate with existing APM; Langfuse/LangSmith build on this.`,
+  `Run online evals on traced traffic: sample production outputs through faithfulness/quality scorers to catch drift and regressions in the wild.`,
+  `Capture user feedback (thumbs, corrections) and link it to traces to build a labeled dataset and a failure-case flywheel.`,
+  `Dashboards + alerts on latency (TTFT/p95), cost per request/tenant, error and tool-failure rates, and eval-score trends; budget alerts for spikes.`,
+  `Close the loop: turn traced failures into new eval cases and prompt/retrieval fixes; gate releases with the eval suite + canary/shadow deploys.`,
+  `Tip: frame observability as the backbone of the eval/improvement loop (trace → evaluate → fix → re-deploy), not just dashboards.`]},
+];
+
+const QCAT={core:'LLM Core', rag:'RAG', agents:'Agents+MCP', ft:'Fine-tuning', prod:'Production'};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const qaListEl=document.getElementById('qaList');
+QA.forEach((item,i)=>{
+  const id='qa'+i;
+  const bullets=item.a.map(b=>`<li>${esc(b)}</li>`).join('');
+  const search=(item.q+' '+item.a.join(' ')).toLowerCase().replace(/"/g,'');
+  qaListEl.insertAdjacentHTML('beforeend', `
+   <div class="qa-card collapsed" data-cat="${item.c}" data-search="${esc(search)}">
+     <div class="qa-head">
+       <span class="qa-cat ${item.c}">${QCAT[item.c]}</span>
+       <span class="qa-q">${esc(item.q)}</span>
+       <label class="qa-rev" title="Mark reviewed"><input type="checkbox" class="cbx qrev" data-id="${id}"></label>
+       <span class="caret">▼</span>
+     </div>
+     <div class="qa-body"><ul>${bullets}</ul></div>
+   </div>`);
+});
+
+const QKEY='ai-roadmap-qa-v1';
+let qstate=(()=>{try{return JSON.parse(localStorage.getItem(QKEY))||{}}catch(e){return{}}})();
+function qrefresh(){
+  document.querySelectorAll('.qrev').forEach(b=>{
+    b.checked=!!qstate[b.dataset.id];
+    b.closest('.qa-card').classList.toggle('reviewed', b.checked);
+  });
+}
+document.addEventListener('change', e=>{
+  if(e.target.classList.contains('qrev')){
+    const id=e.target.dataset.id;
+    if(e.target.checked) qstate[id]=1; else delete qstate[id];
+    localStorage.setItem(QKEY, JSON.stringify(qstate)); qrefresh();
+  }
+});
+
+// expand/collapse a Q&A card (ignore clicks on the review checkbox)
+document.addEventListener('click', e=>{
+  const qh=e.target.closest('.qa-head');
+  if(qh && !e.target.closest('.qa-rev')){
+    qh.closest('.qa-card').classList.toggle('collapsed');
+  }
+});
+
+// view switcher
+document.querySelector('.viewswitch').onclick=e=>{
+  const b=e.target.closest('.vbtn'); if(!b)return;
+  document.querySelectorAll('.vbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const v=b.dataset.view;
+  document.getElementById('roadmapView').classList.toggle('hide', v!=='roadmap');
+  document.getElementById('qaView').classList.toggle('hide', v!=='qa');
+  document.getElementById('companiesView').classList.toggle('hide', v!=='companies');
+  document.getElementById('aiNativeView').classList.toggle('hide', v!=='ainative');
+};
+
+// Q&A category filter
+document.getElementById('qaFilterBar').onclick=e=>{
+  const chip=e.target.closest('.chip'); if(!chip)return;
+  document.querySelectorAll('#qaFilterBar .chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  const cat=chip.dataset.cat;
+  document.querySelectorAll('.qa-card').forEach(c=>c.classList.toggle('hide', cat!=='all' && c.dataset.cat!==cat));
+};
+
+// Q&A search
+document.getElementById('qaSearch').oninput=e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.qa-card').forEach(c=>{
+    const hit=!q || c.dataset.search.includes(q);
+    c.classList.toggle('hide', !hit);
+    if(hit && q) c.classList.remove('collapsed');
+  });
+};
+
+document.getElementById('qaExpand').onclick=()=>document.querySelectorAll('.qa-card').forEach(c=>c.classList.remove('collapsed'));
+document.getElementById('qaCollapse').onclick=()=>document.querySelectorAll('.qa-card').forEach(c=>c.classList.add('collapsed'));
+
+/* ======================= FAST-GROWING AI COMPANIES ======================= */
+const CO_CATS=[
+ ['frontier','🧠 Frontier Labs / Foundation Models'],
+ ['coding','💻 Coding & Dev Tools'],
+ ['agents','🤖 AI Agents & Automation'],
+ ['compute','⚡ Compute & Inference Infrastructure'],
+ ['mlops','🛠️ MLOps & Data'],
+ ['vector','🔎 Vector DB / RAG / Search'],
+ ['observ','📊 Observability / Eval / Governance'],
+ ['vertical','🏢 Vertical AI — Legal · Health · Finance'],
+ ['media','🎨 Generative Media — Voice · Video · Image'],
+ ['robotics','🦾 Robotics & Physical AI'],
+];
+const co=(n,u,c,r,d)=>({n,u,c,r,d});
+const CO=[
+ // Frontier Labs (12)
+ co('OpenAI','https://openai.com/careers','frontier','🇺🇸 US','ChatGPT / GPT models · ~$500B'),
+ co('Anthropic','https://www.anthropic.com/careers','frontier','🇺🇸 US','Claude · frontier safety · ~$183B+'),
+ co('Google DeepMind','https://deepmind.google/about/careers/','frontier','🇬🇧 UK','Gemini · research lab'),
+ co('xAI','https://x.ai/careers','frontier','🇺🇸 US','Grok · ~$200B+'),
+ co('Mistral AI','https://mistral.ai/careers','frontier','🇫🇷 France','Open-weight models · EU champion'),
+ co('Cohere','https://cohere.com/careers','frontier','🇨🇦 Canada','Enterprise LLMs + embeddings'),
+ co('Meta (Superintelligence Labs)','https://www.metacareers.com/','frontier','🇺🇸 US','Llama open models'),
+ co('Hugging Face','https://huggingface.co/jobs','frontier','🇺🇸 US','Model & dataset hub'),
+ co('AI21 Labs','https://www.ai21.com/careers','frontier','🇮🇱 Israel','Jamba · enterprise LLMs'),
+ co('Reka AI','https://www.reka.ai/careers','frontier','🇺🇸 US','Multimodal models'),
+ co('Aleph Alpha','https://aleph-alpha.com/careers/','frontier','🇩🇪 Germany','Sovereign EU AI'),
+ co('Liquid AI','https://www.liquid.ai/careers','frontier','🇺🇸 US','Liquid foundation models'),
+
+ // Coding & Dev Tools (10)
+ co('Anysphere (Cursor)','https://cursor.com/careers','coding','🇺🇸 US','Fastest B2B SaaS to $1B ARR'),
+ co('Cognition (Devin)','https://cognition.ai/careers','coding','🇺🇸 US','Autonomous SWE agent'),
+ co('Replit','https://replit.com/careers','coding','🇺🇸 US','Agentic in-browser coding'),
+ co('Poolside','https://poolside.ai/careers','coding','🇺🇸 US/FR','Code-specialized models'),
+ co('Magic AI','https://magic.dev/careers','coding','🇺🇸 US','Ultra-long-context code'),
+ co('Windsurf (Codeium)','https://windsurf.com/careers','coding','🇺🇸 US','AI-native IDE'),
+ co('Tabnine','https://www.tabnine.com/careers','coding','🇮🇱 Israel','Private code completion'),
+ co('Sourcegraph (Cody)','https://sourcegraph.com/careers','coding','🇺🇸 US','Code search + AI'),
+ co('Lovable','https://lovable.dev/careers','coding','🇸🇪 Sweden','App builder · fastest-growing EU'),
+ co('Vercel (v0)','https://vercel.com/careers','coding','🇺🇸 US','Frontend + v0 generation'),
+
+ // Agents & Automation (10)
+ co('Sierra','https://sierra.ai/careers','agents','🇺🇸 US','Customer-experience agents'),
+ co('Adept AI','https://www.adept.ai/careers','agents','🇺🇸 US','Action / UI agents'),
+ co('Decagon','https://decagon.ai/careers','agents','🇺🇸 US','AI customer support'),
+ co('Lindy','https://www.lindy.ai/careers','agents','🇺🇸 US','No-code agent builder'),
+ co('LangChain','https://www.langchain.com/careers','agents','🇺🇸 US','Agent framework + LangSmith'),
+ co('CrewAI','https://www.crewai.com/careers','agents','🇺🇸 US','Multi-agent orchestration'),
+ co('Imbue','https://imbue.com/careers','agents','🇺🇸 US','Reasoning agents'),
+ co('Orby AI','https://www.orby.ai/careers','agents','🇺🇸 US','Enterprise process automation'),
+ co('Relevance AI','https://relevanceai.com/careers','agents','🇦🇺 Australia','AI workforce platform'),
+ co('11x','https://www.11x.ai/careers','agents','🇺🇸 US','AI digital workers (SDRs)'),
+
+ // Compute & Infra (10)
+ co('CoreWeave','https://www.coreweave.com/careers','compute','🇺🇸 US','GPU cloud · public 2025'),
+ co('Groq','https://groq.com/careers','compute','🇺🇸 US','LPU ultra-fast inference'),
+ co('Cerebras','https://www.cerebras.ai/careers','compute','🇺🇸 US','Wafer-scale AI chips'),
+ co('SambaNova','https://sambanova.ai/careers','compute','🇺🇸 US','Full-stack AI chips'),
+ co('Lambda','https://lambda.ai/careers','compute','🇺🇸 US','GPU cloud for AI'),
+ co('Crusoe','https://www.crusoe.ai/careers','compute','🇺🇸 US','AI-first data centers'),
+ co('Together AI','https://www.together.ai/careers','compute','🇺🇸 US','Open-model inference cloud'),
+ co('Fireworks AI','https://fireworks.ai/careers','compute','🇺🇸 US','Fast model serving'),
+ co('Baseten','https://www.baseten.co/careers','compute','🇺🇸 US','Model deployment'),
+ co('Modal','https://modal.com/careers','compute','🇺🇸 US','Serverless GPU compute'),
+
+ // MLOps & Data (9)
+ co('Databricks','https://www.databricks.com/company/careers','mlops','🇺🇸 US','Lakehouse + Mosaic AI · ~$134B'),
+ co('Scale AI','https://scale.com/careers','mlops','🇺🇸 US','Data labeling & eval'),
+ co('Anyscale','https://www.anyscale.com/careers','mlops','🇺🇸 US','Ray distributed compute'),
+ co('Weights & Biases','https://wandb.ai/site/careers','mlops','🇺🇸 US','Experiment tracking'),
+ co('Snorkel AI','https://snorkel.ai/careers','mlops','🇺🇸 US','Programmatic labeling'),
+ co('Unstructured','https://unstructured.io/careers','mlops','🇺🇸 US','LLM data preprocessing'),
+ co('Lightning AI','https://lightning.ai/careers','mlops','🇺🇸 US','PyTorch Lightning + studio'),
+ co('LlamaIndex','https://www.llamaindex.ai/careers','mlops','🇺🇸 US','Data framework for LLMs'),
+ co('HumanSignal (Label Studio)','https://humansignal.com/careers','mlops','🇺🇸 US','Open-source labeling'),
+
+ // Vector / RAG / Search (8)
+ co('Pinecone','https://www.pinecone.io/careers','vector','🇺🇸 US','Managed vector DB'),
+ co('Weaviate','https://weaviate.io/company/careers','vector','🇳🇱 Netherlands','Open-source vector DB'),
+ co('Qdrant','https://qdrant.tech/careers','vector','🇩🇪 Germany','Rust vector DB'),
+ co('Chroma','https://www.trychroma.com/careers','vector','🇺🇸 US','Embeddings DB for AI apps'),
+ co('Zilliz (Milvus)','https://zilliz.com/careers','vector','🇺🇸 US','Vector DB at scale'),
+ co('Glean','https://www.glean.com/careers','vector','🇺🇸 US','Enterprise work search'),
+ co('Perplexity AI','https://www.perplexity.ai/careers','vector','🇺🇸 US','AI answer engine'),
+ co('Exa','https://exa.ai/careers','vector','🇺🇸 US','Search API built for AI'),
+
+ // Observability / Eval / Governance (9)
+ co('Langfuse','https://langfuse.com/careers','observ','🇩🇪 Germany','Open-source LLM tracing'),
+ co('Arize AI','https://arize.com/careers','observ','🇺🇸 US','ML/LLM observability'),
+ co('Fiddler AI','https://www.fiddler.ai/careers','observ','🇺🇸 US','Model monitoring'),
+ co('Galileo','https://galileo.ai/careers','observ','🇺🇸 US','LLM evaluation'),
+ co('Patronus AI','https://www.patronus.ai/careers','observ','🇺🇸 US','LLM eval + guardrails'),
+ co('Credo AI','https://www.credo.ai/careers','observ','🇺🇸 US','AI governance'),
+ co('OPAQUE Systems','https://www.opaque.co/careers','observ','🇺🇸 US','Confidential AI compute'),
+ co('Robust Intelligence','https://www.robustintelligence.com/company/careers','observ','🇺🇸 US','AI security / firewall'),
+ co('Guardrails AI','https://www.guardrailsai.com/careers','observ','🇺🇸 US','Output validation'),
+
+ // Vertical AI (12)
+ co('Harvey','https://www.harvey.ai/careers','vertical','🇺🇸 US','Legal AI · ~$11B'),
+ co('Legora','https://legora.com/careers','vertical','🇸🇪 Sweden','Collaborative legal AI'),
+ co('EvenUp','https://www.evenuplaw.com/careers','vertical','🇺🇸 US','Injury-law AI'),
+ co('Abridge','https://www.abridge.com/careers','vertical','🇺🇸 US','Clinical documentation'),
+ co('Ambience Healthcare','https://www.ambiencehealthcare.com/careers','vertical','🇺🇸 US','AI clinical scribe'),
+ co('OpenEvidence','https://www.openevidence.com/careers','vertical','🇺🇸 US','Medical knowledge engine'),
+ co('Hippocratic AI','https://www.hippocraticai.com/careers','vertical','🇺🇸 US','Healthcare voice agents'),
+ co('Tempus AI','https://www.tempus.com/careers/','vertical','🇺🇸 US','Precision-medicine data'),
+ co('Writer','https://writer.com/company/careers/','vertical','🇺🇸 US','Enterprise gen-AI · $326M'),
+ co('Cresta','https://cresta.com/careers','vertical','🇺🇸 US','Contact-center AI'),
+ co('Ramp','https://ramp.com/careers','vertical','🇺🇸 US','Finance automation + AI'),
+ co('Cyera','https://www.cyera.com/careers','vertical','🇮🇱 Israel','Data security AI · ~$12B'),
+
+ // Generative Media (12)
+ co('ElevenLabs','https://elevenlabs.io/careers','media','🇬🇧 UK','Voice / speech AI'),
+ co('Runway','https://runwayml.com/careers','media','🇺🇸 US','AI video generation'),
+ co('Synthesia','https://www.synthesia.io/careers','media','🇬🇧 UK','AI avatars & video'),
+ co('Pika','https://pika.art/careers','media','🇺🇸 US','Text-to-video'),
+ co('HeyGen','https://www.heygen.com/careers','media','🇺🇸 US','AI video / avatars'),
+ co('Suno','https://suno.com/careers','media','🇺🇸 US','AI music generation'),
+ co('Udio','https://www.udio.com/careers','media','🇺🇸 US','AI music generation'),
+ co('Luma AI','https://lumalabs.ai/careers','media','🇺🇸 US','Dream Machine · 3D/video'),
+ co('Cartesia','https://cartesia.ai/careers','media','🇺🇸 US','Real-time voice (SSMs)'),
+ co('Black Forest Labs','https://bfl.ai/jobs','media','🇩🇪 Germany','FLUX image models'),
+ co('Midjourney','https://www.midjourney.com/careers','media','🇺🇸 US','Image generation'),
+ co('Krea AI','https://www.krea.ai/careers','media','🇺🇸 US','Real-time creative tools'),
+
+ // Robotics & Physical AI (8)
+ co('Figure AI','https://www.figure.ai/careers','robotics','🇺🇸 US','Humanoid robots'),
+ co('Physical Intelligence','https://www.physicalintelligence.company/careers','robotics','🇺🇸 US','Robot foundation models'),
+ co('Skild AI','https://www.skild.ai/careers','robotics','🇺🇸 US','General robot brain'),
+ co('World Labs','https://www.worldlabs.ai/careers','robotics','🇺🇸 US','Spatial / world models'),
+ co('Waymo','https://waymo.com/careers/','robotics','🇺🇸 US','Robotaxi · ~$126B'),
+ co('Wayve','https://wayve.ai/careers/','robotics','🇬🇧 UK','Embodied self-driving AI'),
+ co('Nuro','https://www.nuro.ai/careers','robotics','🇺🇸 US','Autonomous delivery'),
+ co('Applied Intuition','https://www.appliedintuition.com/careers','robotics','🇺🇸 US','AV simulation & tooling'),
+];
+
+const coListEl=document.getElementById('coList');
+const coEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+CO_CATS.forEach(([key,label])=>{
+  const items=CO.filter(x=>x.c===key);
+  const cards=items.map(x=>{
+    const search=(x.n+' '+x.r+' '+x.d+' '+label).toLowerCase().replace(/"/g,'');
+    return `<a class="co-card" href="${x.u}" target="_blank" rel="noopener" data-search="${coEsc(search)}">
+      <div class="co-top"><span class="co-name">${coEsc(x.n)}</span><span class="co-region">${x.r}</span></div>
+      <div class="co-desc">${coEsc(x.d)}</div>
+      <div class="co-apply">View careers →</div>
+    </a>`;
+  }).join('');
+  coListEl.insertAdjacentHTML('beforeend', `
+    <div class="co-cat-section" data-cat="${key}">
+      <div class="co-cat-h"><span>${label}</span><span class="cnt">${items.length}</span></div>
+      <div class="co-grid">${cards}</div>
+    </div>`);
+});
+
+// generic wiring for a company board (filter chips + search), scoped to one view
+function wireBoard(viewSel, filterBarId, searchId){
+  const fb=document.getElementById(filterBarId), sb=document.getElementById(searchId);
+  fb.onclick=e=>{
+    const chip=e.target.closest('.chip'); if(!chip)return;
+    fb.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    const cat=chip.dataset.cat; sb.value='';
+    document.querySelectorAll(viewSel+' .co-card').forEach(c=>c.classList.remove('hide'));
+    document.querySelectorAll(viewSel+' .co-cat-section').forEach(s=>s.classList.toggle('hide', cat!=='all' && s.dataset.cat!==cat));
+  };
+  sb.oninput=e=>{
+    const q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll(viewSel+' .co-cat-section').forEach(s=>{
+      let any=false;
+      s.querySelectorAll('.co-card').forEach(c=>{
+        const hit=!q || c.dataset.search.includes(q);
+        c.classList.toggle('hide', !hit);
+        if(hit) any=true;
+      });
+      s.classList.toggle('hide', !any);
+    });
+  };
+}
+wireBoard('#companiesView','coFilterBar','coSearch');
+
+/* ============================ AI-NATIVE STARTUPS ============================ */
+const ANS_CATS=[
+ ['saas','🧩 Service-as-Software — agents that do the work'],
+ ['coding','💻 Autonomous Coding'],
+ ['voice','📞 Voice Agents'],
+ ['gtm','📈 Sales · Support · GTM'],
+ ['vertical','🏢 Vertical AI — Legal · Health · Finance · Knowledge'],
+];
+const ANS=[
+ // Service-as-Software (5)
+ co('Mercor','https://mercor.com/careers','saas','🇺🇸 US','AI talent-vetting marketplace · ~$2B+'),
+ co('Fieldguide','https://www.fieldguide.io/careers','saas','🇺🇸 US','AI agents for audit & advisory'),
+ co('Norm Ai','https://www.norm.ai/careers','saas','🇺🇸 US','Regulatory compliance agents'),
+ co('Tennr','https://www.tennr.com/careers','saas','🇺🇸 US','Healthcare referral automation'),
+ co('Numeric','https://www.numeric.io/careers','saas','🇺🇸 US','AI accounting / month-end close'),
+
+ // Autonomous Coding (3)
+ co('Factory AI','https://www.factory.ai/careers','coding','🇺🇸 US','Software-dev agents ("Droids")'),
+ co('All Hands AI','https://www.all-hands.dev/careers','coding','🇺🇸 US','Open-source coding agent (OpenHands)'),
+ co('StackBlitz (bolt.new)','https://stackblitz.com/careers','coding','🇺🇸 US','AI full-stack app builder'),
+
+ // Voice Agents (4)
+ co('Bland AI','https://www.bland.ai/careers','voice','🇺🇸 US','Automated AI phone calls'),
+ co('Retell AI','https://www.retellai.com/careers','voice','🇺🇸 US','Voice-agent platform'),
+ co('Vapi','https://vapi.ai/careers','voice','🇺🇸 US','Developer voice-AI infra'),
+ co('PolyAI','https://poly.ai/careers','voice','🇬🇧 UK','Enterprise customer voice agents'),
+
+ // Sales · Support · GTM (8)
+ co('Clay','https://www.clay.com/careers','gtm','🇺🇸 US','AI-powered GTM data engine'),
+ co('Nooks','https://www.nooks.ai/careers','gtm','🇺🇸 US','AI sales dialer + research'),
+ co('Artisan','https://www.artisan.co/careers','gtm','🇺🇸 US','AI BDR "Ava"'),
+ co('Unify','https://www.unifygtm.com/careers','gtm','🇺🇸 US','Agentic pipeline generation'),
+ co('Rox','https://rox.com/careers','gtm','🇺🇸 US','AI sales-agent swarm'),
+ co('Maven AGI','https://www.mavenagi.com/careers','gtm','🇺🇸 US','Enterprise support agents'),
+ co('Lorikeet','https://www.lorikeet.ai/careers','gtm','🇦🇺 Australia','Complex CX support agents'),
+ co('Gradient Labs','https://www.gradient-labs.ai/careers','gtm','🇬🇧 UK','Autonomous support agent "Otto"'),
+
+ // Vertical AI (8)
+ co('Hebbia','https://www.hebbia.com/careers','vertical','🇺🇸 US','Knowledge agents for finance'),
+ co('Rogo','https://rogo.ai/careers','vertical','🇺🇸 US','AI financial analyst'),
+ co('Brightwave','https://www.brightwave.io/careers','vertical','🇺🇸 US','AI investment research'),
+ co('Eve','https://www.eve.legal/careers','vertical','🇺🇸 US','Plaintiff-side legal AI'),
+ co('Suki AI','https://www.suki.ai/careers','vertical','🇺🇸 US','Clinical voice assistant'),
+ co('Micro1','https://www.micro1.ai/careers','vertical','🇺🇸 US','AI technical recruiting'),
+ co('Juicebox','https://juicebox.ai/careers','vertical','🇺🇸 US','AI talent sourcing (PeopleGPT)'),
+ co('You.com','https://you.com/careers','vertical','🇺🇸 US','AI search / productivity assistant'),
+];
+
+const anListEl=document.getElementById('anList');
+ANS_CATS.forEach(([key,label])=>{
+  const items=ANS.filter(x=>x.c===key);
+  const cards=items.map(x=>{
+    const search=(x.n+' '+x.r+' '+x.d+' '+label).toLowerCase().replace(/"/g,'');
+    return `<a class="co-card" href="${x.u}" target="_blank" rel="noopener" data-search="${coEsc(search)}">
+      <div class="co-top"><span class="co-name">${coEsc(x.n)}</span><span class="co-region">${x.r}</span></div>
+      <div class="co-desc">${coEsc(x.d)}</div>
+      <div class="co-apply">View careers →</div>
+    </a>`;
+  }).join('');
+  anListEl.insertAdjacentHTML('beforeend', `
+    <div class="co-cat-section" data-cat="${key}">
+      <div class="co-cat-h"><span>${label}</span><span class="cnt">${items.length}</span></div>
+      <div class="co-grid">${cards}</div>
+    </div>`);
+});
+wireBoard('#aiNativeView','anFilterBar','anSearch');
+
+refresh();
+qrefresh();
+</script>
+</body>
+</html>
